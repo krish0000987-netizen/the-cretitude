@@ -1,0 +1,283 @@
+Build a complete AI-powered Job Portal + CRM System similar to JobHai recruiter panel + LinkedIn Recruiter + modern SaaS CRM dashboards.
+
+This platform is for a digital marketing and lead-generation company running telecalling hiring campaigns, Meta & Google Ads hiring campaigns, franchise hiring (like solar thermal company Waasol), EdTech hiring, and international recruitment.
+
+The system must support 1M+ users, be mobile-responsive, modular, and production-ready.
+
+Use modern UI with premium design better than JobHai.
+
+🎨 1. TECH STACK
+
+Frontend:
+• Next.js + React + Tailwind + Shadcn UI
+• Responsive mobile design
+
+Backend:
+• Node.js Express or Django
+
+Database:
+• PostgreSQL
+
+Search:
+• ElasticSearch
+
+Storage:
+• AWS S3 for CV upload
+
+Integrations:
+• Google Maps API
+• WhatsApp Cloud API
+• Razorpay payment gateway
+• SMS gateway
+• Meta Lead Ads API
+• Google Lead Form API
+
+👤 2. USER TYPES
+
+Job Seeker
+
+Employer / Recruiter
+
+Owner / Super Admin
+
+Employer Team Members
+
+Role-based permissions required.
+
+🧑‍💼 3. JOB SEEKER FEATURES
+
+Signup/Login:
+• Mobile OTP
+• Email
+• Google
+
+KYC:
+• Aadhaar upload
+• PAN upload
+• Selfie
+• Admin approval
+
+Profile Builder:
+• Name
+• Phone
+• Email
+• City / State / Area
+• Current location from Maps
+• Expected salary
+• Experience
+• Skills tags
+• Languages
+• Education
+• Certifications
+• Resume upload
+• Video resume
+
+Auto CV parsing to detect skills.
+
+Job Search:
+• Multiple cities selection
+• Multiple states
+• Area inside city
+• Salary filter
+• Experience
+• Distance from location
+• Skills match
+
+Maps integration for nearby jobs.
+
+Apply Job:
+• Generate application number
+• Send WhatsApp confirmation
+• Send SMS + Email
+
+Dashboard:
+• Applied jobs
+• Saved jobs
+• Interview schedule
+• Profile strength
+• Recommended jobs
+
+WhatsApp apply button.
+
+🏢 4. EMPLOYER PANEL FEATURES
+
+Dashboard Cards:
+• Live Jobs
+• Under Review Jobs
+• Credits Balance
+• Pending Candidates
+• Total Candidates
+
+Post Job:
+• Job title
+• Location multi-city
+• Salary
+• Openings
+• Expiry
+• Skills required
+• Job type
+• Telecalling job tag
+
+Candidate CRM:
+Pipeline:
+New → Review → Shortlisted → Interview → Hired → Rejected
+
+Each candidate card shows:
+• Name
+• Skills
+• Experience
+• Location
+• WhatsApp button
+• Call button
+• CV preview
+
+Bulk actions:
+• Bulk WhatsApp
+• Bulk Email
+• Export Excel
+
+Because this system is for telecalling hiring campaigns.
+
+Database Access:
+Subscription-based candidate database.
+
+Plans:
+Free / Silver / Gold / Enterprise
+
+Limit:
+• Candidate unlocks
+• Job posts
+• Database search
+
+Team Management:
+• Add team member
+• Assign credits
+• Track recruiter performance
+
+Credits System:
+Credits used for:
+• Posting job
+• Unlock candidate contact
+• Boost job
+
+Boost Job:
+24-hour boost feature.
+
+👑 5. OWNER / SUPER ADMIN PANEL
+
+Layout like CRM screenshot with left sidebar.
+
+Sidebar Menu:
+Dashboard
+Leads / Appointments
+Site Analytics
+Jobs Management
+Candidates Database
+Manage Employers
+Manage Pages
+Manage Blog
+Manage Accounts
+Staff / Admins
+Staff Salary
+Staff Permissions
+CA Report
+Project Management
+Job Sheet
+Admin Logs
+Activity Logs
+Manage Emails
+Settings
+Integrations
+
+Owner Dashboard shows:
+• Total jobs
+• Total employers
+• Total candidates
+• Revenue
+• Active subscriptions
+• Pending KYC
+
+Charts:
+• City-wise hiring
+• Category-wise hiring
+• Telecaller performance
+• Meta Ads leads conversion
+
+Leads Page:
+Search filters like screenshot:
+• Name / phone / email
+• Date range
+• Assign to admin
+• Lead status
+
+Buttons:
+• Search & Filter
+• Call Logs
+• Bulk Change
+• Export CSV
+
+Because owner runs lead-generation CRM.
+
+Employer Management:
+Owner can approve companies, change subscription, add credits.
+
+Candidate Database Control:
+Owner can see skill-wise, city-wise candidates.
+
+Accounts Panel:
+Show total income, expense, net balance with Razorpay integration.
+
+Staff Panel:
+Track recruiter performance, assign credits.
+
+🗺️ 6. MAP FEATURES
+
+Use Google Maps API.
+
+Show:
+• Jobs near me
+• Distance filter
+• Area-wise job search
+
+🤖 7. AI FEATURES
+
+• AI resume screening
+• AI candidate ranking
+• AI job description generator
+• AI telecalling script generator
+• AI chatbot for screening
+
+Because owner runs digital marketing lead-generation business.
+
+📢 8. MARKETING FEATURES
+
+• Import Meta leads automatically
+• Import Google leads automatically
+• WhatsApp autoresponder
+• Affiliate referral system
+
+Because owner sells hiring services.
+
+🔐 9. SECURITY
+
+• OTP login
+• Data encryption
+• Document verification
+• Admin logs
+
+📱 10. FUTURE FEATURES
+
+• Android + iOS mobile app
+• Video interviews
+• Skill tests
+• EdTech courses integration
+
+🎯 FINAL INSTRUCTION
+
+Design UI premium like JobHai but better.
+
+Make scalable for international hiring.
+
+Make modular for solar company hiring, clothing brand hiring, telecalling hiring.
+
+Include sample demo data like Telecalling Executive, Admission Counsellor, HR Intern jobs.

@@ -1,0 +1,244 @@
+🧠 PROMPT START
+
+Create a world-class AI-powered Job Portal UI inspired by JobHai recruiter dashboard, LinkedIn Recruiter, and modern SaaS CRM tools.
+
+This UI must be premium, futuristic, scalable for 1M+ users, optimized for telecalling hiring, admission counsellor hiring, HR hiring, and lead generation campaigns.
+
+Owner is a digital marketing & lead generation specialist running Meta, Google & YouTube Ads hiring campaigns.
+
+Design must be so strong that no Indian job portal UI looks better.
+
+🎨 1. DESIGN STYLE
+
+• Modern SaaS UI like Stripe + Notion + Linear + LinkedIn Recruiter
+• Colors: Royal Blue + White + Light Grey + Gradient Highlights
+• Glassmorphism cards + soft shadows
+• Smooth animations + hover effects
+• Rounded 2xl buttons
+• Minimal clutter, big numbers
+
+Typography:
+• Heading: Inter / Poppins Bold
+• Body: Inter Regular
+
+Icons:
+• Lucide icons + Material icons
+
+Dark mode + Light mode both.
+
+🧭 2. MAIN LAYOUT
+TOP NAVBAR
+-------------------------------------
+Logo | Global Search | Credits | Notifications | Profile
+
+LEFT SIDEBAR
+-------------------------------------
+Home
+Jobs
+Team
+Candidate Database
+Credits
+Analytics
+Integrations
+Settings
+
+Sidebar must collapse on mobile.
+
+🏠 3. HOME DASHBOARD (ULTRA PREMIUM)
+
+Show big KPI cards:
+
+• Live Jobs
+• Under Review Jobs
+• Credits Balance
+• Pending Candidates
+• Total Hired
+• Conversion Rate
+
+Then show Live Job Cards like your screenshot:
+
+Telecalling Executive
+Admission Counsellor
+HR Intern
+
+Each card shows:
+
+✔ To Review
+✔ New Candidates
+✔ Boost Button
+✔ Upgrade Button
+✔ WhatsApp Campaign Button
+
+Add mini graph showing daily applications.
+
+Because you run telecalling hiring campaigns, include:
+
+👉 Call List Button
+👉 WhatsApp Broadcast Button
+
+📄 4. JOB LIST PAGE
+
+Top filters:
+
+• Category
+• Location (Multi-city, State, Area search)
+• Salary Range
+• Experience
+• Skills
+• Job Type
+
+Each job card must show:
+
+✔ Job title
+✔ Location
+✔ Salary
+✔ Openings
+✔ Expiry
+✔ Posted by
+✔ Candidate stats
+
+Buttons:
+
+👉 Boost
+👉 Edit
+👉 Share on WhatsApp
+👉 View Candidates
+
+👥 5. TEAM MANAGEMENT UI
+
+Table design like your screenshot:
+
+Columns:
+
+• Name
+• Role
+• Credits
+• Live Jobs
+• Joined Date
+• Last Active
+
+Add:
+
+👉 Assign Credits
+👉 Restrict Database Access
+👉 Track Activity
+
+Because you manage big hiring teams, add Performance score per recruiter.
+
+🧑‍💼 6. CANDIDATE CRM UI
+
+Kanban pipeline:
+
+New → To Review → Shortlisted → Interview → Hired → Rejected
+
+Each candidate card shows:
+
+✔ Name
+✔ Skills
+✔ Experience
+✔ Location
+✔ WhatsApp Button
+✔ Call Button
+✔ CV Preview
+
+Bulk actions:
+
+👉 Bulk WhatsApp
+👉 Bulk Email
+👉 Export Excel
+
+🗺️ 7. MAP SEARCH UI
+
+Use Google Maps API.
+
+Show:
+
+• Jobs near me
+• Distance filter
+• Heatmap of jobs
+
+Because your hiring is city-wise (Noida, Lucknow etc.), show area-level filters.
+
+🤖 8. AI FEATURES UI
+
+Add AI buttons:
+
+👉 AI Shortlist Candidates
+👉 AI Job Description Generator
+👉 AI Telecalling Script Generator
+👉 AI Resume Scanner
+
+Because you run ads & lead generation, add:
+
+👉 Import Meta Leads
+👉 Import Google Leads
+
+💳 9. CREDIT & SUBSCRIPTION UI
+
+Plans:
+
+Free
+Silver
+Gold
+Enterprise
+
+Show comparison table with features.
+
+Add Razorpay payment.
+
+📱 10. JOB SEEKER UI
+
+Features:
+
+✔ KYC Upload
+✔ Resume Upload
+✔ Skills Tags
+✔ WhatsApp Apply
+✔ Application Number
+✔ Job Recommendations
+
+Show profile strength meter.
+
+🔥 11. SPECIAL FEATURES FOR YOUR BUSINESS
+
+Because you also run:
+
+✔ Telecalling hiring
+✔ Solar franchise hiring (Waasol)
+✔ Clothing brand hiring
+
+Add Multi-company hiring dashboard.
+
+Each franchise can post jobs separately.
+
+⚡ 12. ANIMATION & UX
+
+• Page transitions smooth
+• Button ripple effects
+• Skeleton loading
+• Toast notifications
+• Real-time candidate updates
+
+📐 13. MOBILE RESPONSIVE
+
+Must work perfectly on mobile.
+
+Add floating WhatsApp button.
+
+🧩 14. TECH REQUIREMENTS
+
+Frontend: Next.js + Tailwind + Shadcn UI
+Backend: Node.js / Django
+Database: PostgreSQL + ElasticSearch
+Maps: Google Maps API
+Payments: Razorpay
+WhatsApp: WhatsApp Cloud API
+
+🎯 15. FINAL INSTRUCTION TO DESIGNER
+
+Make UI so premium that:
+
+• It looks better than JobHai
+• Better than Naukri recruiter panel
+• Better than Indeed recruiter
+• Perfect for Indian + International hiring

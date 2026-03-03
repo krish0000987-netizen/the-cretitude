@@ -1,0 +1,387 @@
+# FULL JOB PORTAL DEVELOPMENT PROMPT (FOR DEVELOPER / AI BUILDER)
+
+## Project Name
+
+AI Powered Job Portal + CRM System (India + International Ready)
+
+Owner: BCA Student & Digital Marketing Specialist building a lead‑generation focused recruitment system.
+Goal: Create a powerful job portal that also works as a lead‑generation CRM for employers (like JobHai + Naukri + LinkedIn + WhatsApp automation combined).
+
+This system must support large‑scale hiring campaigns, telecalling hiring, admission counsellor hiring, HR hiring, etc. (as shown in attached images dashboard).
+
+---
+
+# 1️⃣ USER TYPES
+
+### A. Job Seeker (Employee)
+
+### B. Employer / Recruiter
+
+### C. Admin / Super Admin
+
+### D. Team Member Roles inside Employer Account
+
+* HR
+* Recruiter
+* Telecaller
+* Manager
+* Viewer
+
+Role‑based permission system required.
+
+---
+
+# 2️⃣ JOB SEEKER FEATURES
+
+## 2.1 Signup & Login
+
+* Mobile OTP login
+* Email login
+* Google login
+* WhatsApp login
+
+## 2.2 KYC Verification
+
+* Aadhaar upload
+* PAN upload
+* Selfie verification
+* Address proof upload
+* Manual admin approval
+* KYC status badge on profile
+
+## 2.3 Profile Builder
+
+Fields:
+
+* Name
+* Phone
+* Email
+* City / State / Area
+* Current Location from Maps API
+* Expected Salary
+* Experience Years
+* Job Type (Full time / Part time / Remote)
+* Skills tags (multiple selection)
+* Languages known
+* Education details
+* Certifications
+* Portfolio links
+* Resume / CV upload (PDF, DOCX)
+* Video Resume upload
+
+Auto CV parsing system to detect skills.
+
+## 2.4 Job Search System
+
+Advanced filters:
+
+* Multiple cities selection
+* Multiple states selection
+* Area inside city selection
+* Salary range
+* Experience
+* Job type
+* Work from home
+* Skills match
+* Company type
+* Distance from current location
+
+Google Maps API integration to show nearby jobs.
+
+## 2.5 Smart Job Recommendations
+
+AI recommendation based on:
+
+* Skills
+* Location
+* Previous applications
+* Resume keywords
+* Employer activity
+
+## 2.6 Job Application System
+
+After applying:
+
+* Show application number
+* WhatsApp confirmation message
+* Email confirmation
+* SMS confirmation
+* Employer notified instantly
+
+## 2.7 WhatsApp Button
+
+* Chat employer on WhatsApp
+* Auto template message
+* Track clicks
+* CRM integration
+
+## 2.8 Dashboard for Job Seeker
+
+* Applied jobs list
+* Saved jobs
+* Interview schedule
+* Offer letters
+* Profile strength score
+* KYC status
+* Recommended jobs
+
+---
+
+# 3️⃣ EMPLOYER FEATURES
+
+(As seen in images: Live Jobs, Team, Credits, Candidate Review etc.)
+
+## 3.1 Employer Signup
+
+* Company KYC
+* GST upload
+* Business license upload
+* Company website link
+* Admin approval
+
+## 3.2 Employer Dashboard
+
+Widgets:
+
+* Live Jobs count
+* Under Review Jobs
+* Credits balance
+* Total candidates received
+* Pending candidates
+* Team members
+* Conversion rate
+
+## 3.3 Post Job System
+
+Fields:
+
+* Job title
+* Location multiple cities
+* Salary range
+* Openings count
+* Expiry date
+* Skills required
+* Job description
+* Interview type
+* Telecalling or field job tag
+* WhatsApp apply option
+
+## 3.4 Candidate Management CRM
+
+Features like shown in your images:
+
+* To Review
+* New
+* Shortlisted
+* Rejected
+* Hired
+* Database search
+
+Bulk actions:
+
+* Bulk WhatsApp message
+* Bulk Email
+* Bulk call list
+* Export Excel
+
+## 3.5 Employer Database Access (Subscription Based)
+
+Plans:
+
+* Free
+* Silver
+* Gold
+* Enterprise
+
+Limit:
+
+* Number of candidate views
+* Contact unlocks
+* Job postings per month
+* Database search limit
+
+## 3.6 Team Management Panel (like your screenshot)
+
+* Add team member
+* Assign roles
+* Assign credits
+* Track activity
+* Live jobs per member
+* Last active
+
+## 3.7 Credits System
+
+Credits used for:
+
+* Posting job
+* Unlock candidate contact
+* Boost job
+* Premium job listing
+* SMS / WhatsApp campaigns
+
+## 3.8 Job Boost System
+
+* 24‑hour boost
+* Featured job banner
+* Priority in search
+
+## 3.9 WhatsApp & Telecalling Integration
+
+Because you run telecalling hiring campaigns:
+
+* Click‑to‑call system
+* Auto dialer integration
+* WhatsApp campaign automation
+* Chatbot screening questions
+* Lead generation sync with Meta & Google Ads forms
+
+---
+
+# 4️⃣ ADMIN PANEL FEATURES
+
+## 4.1 Global Dashboard
+
+* Total users
+* Total employers
+* Total jobs
+* Revenue
+* Active subscriptions
+* KYC pending list
+
+## 4.2 User Management
+
+* Block / approve users
+* Edit profile
+* Check KYC
+* Verify documents
+
+## 4.3 Employer Management
+
+* Approve companies
+* Change subscription
+* Add credits manually
+* See employer database usage
+
+## 4.4 Job Moderation
+
+* Approve jobs
+* Reject spam jobs
+* Edit jobs
+* Set featured jobs
+
+## 4.5 CMS Panel
+
+* Manage homepage
+* Manage banners
+* Manage blogs
+* Manage FAQs
+* Manage ads placements
+
+## 4.6 Analytics
+
+* City wise jobs
+* Category wise hiring
+* Conversion rates
+* Employer performance
+* Top skills demand
+
+---
+
+# 5️⃣ LOCATION & MAP FEATURES
+
+Use Google Maps API:
+
+* Detect current location
+* Show jobs near me
+* Distance calculation
+* Heatmap of jobs
+
+---
+
+# 6️⃣ AI FEATURES
+
+Because project owner works in digital marketing & lead generation:
+
+* AI CV screening
+* AI candidate ranking
+* AI job description generator
+* AI chatbot for candidate pre‑screening
+* AI telecalling script generator
+* AI recommendation engine
+
+---
+
+# 7️⃣ MARKETING & LEAD GENERATION FEATURES
+
+Since portal owner runs Meta, Google & YouTube Ads lead campaigns:
+
+* Facebook Lead Ads integration
+* Google Lead Form integration
+* Import leads automatically as candidates
+* WhatsApp autoresponder funnel
+* CRM pipeline tracking
+* Affiliate referral system
+
+---
+
+# 8️⃣ TECH STACK SUGGESTION
+
+Frontend:
+
+* React / Next.js
+
+Backend:
+
+* Node.js / Django
+
+Database:
+
+* PostgreSQL + ElasticSearch for fast job search
+
+Storage:
+
+* AWS S3 for CV upload
+
+API:
+
+* Google Maps API
+* WhatsApp Cloud API
+* Razorpay payment gateway
+* SMS gateway
+
+---
+
+# 9️⃣ SECURITY
+
+* Data encryption
+* Secure document storage
+* GDPR ready
+* OTP login
+* Admin logs
+
+---
+
+# 🔟 FUTURE FEATURES
+
+* Mobile App Android + iOS
+* Video interview system
+* Skill tests
+* Certification courses (EdTech integration as planned)
+* Franchise hiring panel for your solar thermal & marketing business hiring needs
+
+---
+
+# FINAL NOTE FOR DEVELOPER
+
+Build scalable system able to handle 1M users.
+Design UI similar to JobHai dashboard style shown in images with Live Jobs, Team, Credits, Candidate Review.
+
+Make system modular so later we can add clothing brand hiring, solar company hiring, telecalling hiring and international hiring modules easily.
+
+---
+
+If needed I can next create:
+✔ Database schema
+✔ UI wireframe
+✔ Cost estimate
+✔ Monetization plan

@@ -1,0 +1,1837 @@
+=====================================================================
+BUILD: "THE CRETITUDE" — FULL JOBHAI-CLONE JOB PORTAL + AI CRM
+STACK: Next.js 14 (App Router) + Tailwind CSS + PostgreSQL + Prisma
+=====================================================================
+
+You are building a complete, production-ready job portal called 
+"THE CRETITUDE" that replicates every single feature of JobHai.com 
+plus has an AI-powered CRM. Build ALL features below from scratch, 
+fully functional with real database, not just UI mockups.
+
+PRIMARY COLOR: #1a56db (blue), WHITE background, clean minimal UI
+MOBILE FIRST — every page must be fully responsive.
+
+=====================================================================
+PART 1 — DATABASE SCHEMA (create all Prisma models)
+=====================================================================
+
+Create these exact tables:
+
+-- USERS --
+model User {
+  id            String   @id @default(cuid())
+  mobile        String   @unique
+  email         String?  @unique
+  name          String
+  role          Role     (JOBSEEKER / RECRUITER / ADMIN)
+  isOtpVerified Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  avatar        String?
+  language      String   @default("English")
+  createdAt     DateTime @default(now())
+  lastLoginAt   DateTime?
+}
+
+-- JOB SEEKER PROFILE --
+model JobSeekerProfile {
+  userId               String  (FK → User)
+  fullName             String
+  mobile               String
+  email                String?
+  gender               String  (Male/Female/Other/Prefer not to say)
+  dateOfBirth          DateTime?
+  maritalStatus        String?  (Single/Married/Divorced/Widowed)
+  currentCity          String
+  currentLocality      String
+  currentAddress       String?
+  pincode              String?
+  preferredCity        String
+  preferredLocalities  String[] (up to 5, stored as array)
+  qualification        String
+  passingYear          Int?
+  collegeName          String?
+  fieldOfStudy         String?
+  experienceType       String  (Fresher/Experienced)
+  totalExpYears        Int     @default(0)
+  totalExpMonths       Int     @default(0)
+  lastCompanyName      String?
+  lastDesignation      String?
+  currentSalary        Int?
+  expectedSalaryMin    Int?
+  expectedSalaryMax    Int?
+  skills               String[]
+  languages            String[]
+  preferredJobTypes    String[]
+  preferredCategories  String[]
+  preferredShift       String?
+  noticePeriod         String?
+  resumeUrl            String?
+  profilePhotoUrl      String?
+  audioIntroUrl        String?
+  documentsAvailable   String[]
+  isAvailable          Boolean  @default(true)
+  jobAlertEnabled      Boolean  @default(true)
+  whatsappAlertEnabled Boolean  @default(false)
+  smsAlertEnabled      Boolean  @default(false)
+  emailAlertEnabled    Boolean  @default(true)
+  profileCompletion    Int      @default(0)
+  aadhaarNumber        String?
+  panNumber            String?
+  seekerScore          Int      @default(0)
+  lastActiveAt         DateTime?
+}
+
+-- RECRUITER PROFILE --
+model RecruiterProfile {
+  userId              String  (FK → User)
+  contactPersonName   String
+  designation         String?
+  mobile              String
+  email               String
+  companyName         String
+  companySize         String  (1-10/11-50/51-200/201-500/500+)
+  companyType         String  (Proprietorship/Partnership/Pvt Ltd/Public Ltd/LLP/NGO/Govt/Startup)
+  industryType        String
+  companyWebsite      String?
+  companyDescription  String?
+  companyLogoUrl      String?
+  companyCity         String
+  companyLocality     String
+  companyAddress      String
+  pincode             String
+  gstNumber           String?
+  cinNumber           String?
+  panNumber           String?
+  kycDocType          String?  (GST Cert/Company PAN/Shop License/Inc Certificate/Partnership Deed)
+  kycDocNumber        String?
+  kycDocUrl           String?
+  kycStatus           String   @default("Pending") (Pending/UnderReview/Verified/Rejected)
+  kycRejectionReason  String?
+  isVerified          Boolean  @default(false)
+  creditsBalance      Int      @default(0)
+  freeJobsThisMonth   Int      @default(0)
+  planType            String   @default("Free") (Free/Basic/Premium/Enterprise)
+  totalJobsPosted     Int      @default(0)
+}
+
+-- JOB --
+model Job {
+  id                  String   @id @default(cuid())
+  recruiterId         String   (FK → RecruiterProfile)
+  companyName         String
+  companyLogo         String?
+  title               String
+  category            String   (from 45 categories list)
+  description         String
+  responsibilities    String?
+  requiredSkills      String[]
+  city                String
+  locality            String
+  fullAddress         String?
+  pincode             String?
+  isWorkFromHome      Boolean  @default(false)
+  jobType             String   (FullTime/PartTime/Contract/Freelance/Internship)
+  salaryMin           Int
+  salaryMax           Int
+  salaryType          String   (Fixed/Fixed+Incentive/Incentive Only/Not Disclosed)
+  experienceMin       Int      @default(0)
+  experienceMax       Int      @default(30)
+  qualificationReq    String
+  genderPref          String   @default("Any")
+  ageMin              Int?
+  ageMax              Int?
+  numberOfOpenings    Int      @default(1)
+  workingDays         String   (Mon-Fri/Mon-Sat/Mon-Sun/Rotational)
+  workingHours        String?
+  shiftType           String   (Day/Night/Rotational/Any)
+  perks               String[]
+  requiredDocuments   String[]
+  interviewType       String   (Walkin/Scheduled/Telephonic/Video)
+  interviewAddress    String?
+  interviewCity       String?
+  interviewLocality   String?
+  interviewTimings    String?
+  contactPhone        String
+  contactEmail        String?
+  callHourStart       Int      @default(10)
+  callHourEnd         Int      @default(19)
+  status              String   @default("UnderReview")
+  rejectionReason     String?
+  isVerifiedBadge     Boolean  @default(false)
+  isFeatured          Boolean  @default(false)
+  isPremium           Boolean  @default(false)
+  isUrgent            Boolean  @default(false)
+  viewCount           Int      @default(0)
+  applyCount          Int      @default(0)
+  callCount           Int      @default(0)
+  expiresAt           DateTime
+  postedAt            DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+-- APPLICATION --
+model Application {
+  id                  String   @id @default(cuid())
+  jobId               String   (FK → Job)
+  jobSeekerId         String   (FK → JobSeekerProfile)
+  recruiterId         String
+  status              String   (Applied/Viewed/Shortlisted/Rejected/InterviewScheduled/Hired/Withdrawn)
+  appliedAt           DateTime @default(now())
+  statusUpdatedAt     DateTime?
+  recruiterNote       String?
+  interviewDate       DateTime?
+  interviewLocation   String?
+  callAttemptsBySeeker Int     @default(0)
+  callAttemptsByRec   Int     @default(0)
+  seekerRating        Int?
+}
+
+-- SAVED JOBS --
+model SavedJob {
+  id          String @id @default(cuid())
+  jobSeekerId String
+  jobId       String
+  savedAt     DateTime @default(now())
+}
+
+-- JOB ALERTS --
+model JobAlert {
+  id          String @id @default(cuid())
+  jobSeekerId String
+  categories  String[]
+  cities      String[]
+  localities  String[]
+  salaryMin   Int?
+  jobType     String?
+  qualification String?
+  isActive    Boolean @default(true)
+  channels    String[]  (whatsapp/sms/email)
+  frequency   String    (Daily/Instant)
+}
+
+-- NOTIFICATIONS --
+model Notification {
+  id        String  @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  isRead    Boolean @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}
+
+-- CREDITS --
+model CreditTransaction {
+  id          String @id @default(cuid())
+  recruiterId String
+  amount      Int
+  type        String  (Purchased/Spent/Refunded/Bonus)
+  description String
+  createdAt   DateTime @default(now())
+}
+
+-- SITE SETTINGS --
+model SiteSetting {
+  key       String @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+-- ADMIN LOGS --
+model AdminLog {
+  id         String @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+}
+
+-- REPORTS --
+model Report {
+  id          String @id @default(cuid())
+  reporterId  String
+  type        String  (Job/Recruiter/Seeker)
+  targetId    String
+  reason      String
+  status      String  (Pending/Reviewed/Resolved)
+  createdAt   DateTime @default(now())
+}
+
+=====================================================================
+PART 2 — SEED ALL DATA (run seed.ts to populate database)
+=====================================================================
+
+=== SEED: 45 JOB CATEGORIES ===
+1. Delivery
+2. Driver
+3. Warehouse / Logistics
+4. Manufacturing
+5. Peon / Office Boy
+6. Housekeeping
+7. Security Guard
+8. Painter
+9. Labour / Helper
+10. Technician
+11. Refrigerator & AC Technician
+12. Beautician
+13. Cook / Chef
+14. Spa
+15. Waiter / Steward
+16. Ward Boy
+17. Nurse / Compounder
+18. Lab Technician / Pharmacist
+19. Trainer
+20. Event Management
+21. Back Office / Data Entry
+22. Telesales / Telemarketing
+23. Customer Support / TeleCaller
+24. Sales / Business Development
+25. Digital Marketing
+26. Marketing
+27. Content Writer
+28. Field Sales
+29. Retail / Counter Sales
+30. Cashier
+31. Recruiter / HR / Admin
+32. Receptionist
+33. Teacher / Tutor
+34. Video Editor
+35. Graphic / Web Designer
+36. IT / Software / Data Analyst
+37. Hardware / Network Engineer
+38. Electrician
+39. Carpenter
+40. Plumber
+41. Mechanic
+42. Architect / Interior Designer
+43. Fashion Designer
+44. Legal
+45. Accountant
+
+=== SEED: ALL CITIES AND THEIR LOCALITIES ===
+
+"Delhi": [
+  "Connaught Place","Karol Bagh","Rajouri Garden","Janakpuri",
+  "Dwarka Sector 10","Dwarka Sector 12","Dwarka Sector 13",
+  "Dwarka Sector 14","Rohini Sector 3","Rohini Sector 8",
+  "Rohini Sector 11","Pitampura","Netaji Subhash Place",
+  "Wazirpur Industrial Area","Lawrence Road Industrial Area",
+  "Okhla Phase 1","Okhla Phase 2","Okhla Phase 3",
+  "Patparganj Industrial Area","Saket","Malviya Nagar",
+  "Greater Kailash 1","Greater Kailash 2","Kalkaji",
+  "Nehru Place","Lajpat Nagar","South Extension",
+  "Hauz Khas","Vasant Kunj","Mehrauli","Sangam Vihar",
+  "Govindpuri","Tughlakabad","Badarpur","Jasola",
+  "East of Kailash","Mayur Vihar Phase 1","Mayur Vihar Phase 2",
+  "Preet Vihar","Shahdara","Vikaspuri","Uttam Nagar",
+  "Tilak Nagar","Model Town","Shastri Nagar","Shalimar Bagh",
+  "Bawana Industrial Area","Mundka","Kirari","Narela",
+  "Burari","Civil Lines","Kamla Nagar","Patel Nagar"
+],
+
+"Noida": [
+  "Sector 1","Sector 2","Sector 3","Sector 10","Sector 15",
+  "Sector 16","Sector 18","Sector 22","Sector 25","Sector 27",
+  "Sector 29","Sector 30","Sector 31","Sector 32","Sector 34",
+  "Sector 37","Sector 44","Sector 45","Sector 50","Sector 51",
+  "Sector 52","Sector 57","Sector 58","Sector 59","Sector 62",
+  "Sector 63","Sector 65","Sector 75","Sector 76","Sector 78",
+  "Sector 100","Sector 104","Sector 107","Sector 110",
+  "Sector 120","Sector 121","Sector 125","Sector 126",
+  "Sector 128","Sector 132","Sector 135","Sector 137",
+  "Sector 142","Sector 143","Sector 144","Sector 145",
+  "Sector 150","Sector 151","Sector 152","Sector 153",
+  "Sector 155","Sector 156","Sector 157","Sector 158",
+  "Sector 160","Botanical Garden","Noida City Centre",
+  "Electronic City","Film City","Atta Market","Sector 168",
+  "Sector 170","Sector 168","Sector 71","Sector 72",
+  "Sector 73","Sector 74"
+],
+
+"Greater Noida": [
+  "Alpha 1","Alpha 2","Beta 1","Beta 2","Gamma 1","Gamma 2",
+  "Delta 1","Delta 2","Delta 3","Omega 1","Omega 2",
+  "Zeta 1","Zeta 2","Eta 1","Eta 2","Mu","Nu","Phi",
+  "Chi","Pi","Knowledge Park 1","Knowledge Park 2",
+  "Knowledge Park 3","Knowledge Park 5","Pari Chowk",
+  "Noida Extension Sector 1","Noida Extension Sector 2",
+  "Noida Extension Sector 3","Noida Extension Sector 4",
+  "Gaur City 1","Gaur City 2","Techzone 4","Techzone 1",
+  "Sector 1 GN West","Sector 2 GN West","Sector 12",
+  "Sector 16 B","Surajpur Industrial Area","Kasna"
+],
+
+"Gurgaon": [
+  "Sector 14","Sector 15 Part 1","Sector 17","Sector 18",
+  "Sector 21","Sector 22","Sector 23","Sector 27","Sector 29",
+  "Sector 31","Sector 32","Sector 37","Sector 38","Sector 40",
+  "Sector 43","Sector 44","Sector 45","Sector 46","Sector 47",
+  "Sector 48","Sector 49","Sector 50","Sector 51","Sector 52",
+  "Sector 53","Sector 54","Sector 55","Sector 56","Sector 57",
+  "Sector 65","Sector 66","Sector 67","Sector 68","Sector 69",
+  "Sector 70","Sector 71","Sector 72","Sector 80","Sector 82",
+  "Sector 83","Sector 84","Sector 85","Sector 86","Sector 88",
+  "Cyber City","DLF Phase 1","DLF Phase 2","DLF Phase 3",
+  "DLF Phase 4","DLF Phase 5","Golf Course Road",
+  "Golf Course Extension Road","MG Road","Sohna Road",
+  "NH48 (Delhi-Gurgaon Expressway)","Udyog Vihar Phase 1",
+  "Udyog Vihar Phase 2","Udyog Vihar Phase 3","Udyog Vihar Phase 4",
+  "Udyog Vihar Phase 5","Manesar","IMT Manesar","Palam Vihar",
+  "South City 1","South City 2","Nirvana Country",
+  "Malibu Town","Sushant Lok","Ardee City"
+],
+
+"Ghaziabad": [
+  "Vaishali Sector 1","Vaishali Sector 2","Vaishali Sector 3",
+  "Vaishali Sector 4","Vaishali Sector 5","Vaishali Sector 6",
+  "Indirapuram Abhay Khand","Indirapuram Shipra Sun City",
+  "Indirapuram Nyay Khand 1","Indirapuram Nyay Khand 2",
+  "Indirapuram Ahinsa Khand","Vasundhara Sector 1",
+  "Vasundhara Sector 2","Vasundhara Sector 3","Raj Nagar",
+  "Raj Nagar Extension","Kaushambi","Crossing Republik",
+  "Sanjay Nagar","Lohia Nagar","Sahibabad Industrial Area",
+  "GT Road","Shastri Nagar","Pratap Vihar","Govindpuram",
+  "Vijay Nagar","Ankur Vihar","Dasna","Mohan Nagar",
+  "Tronica City","Arthala","Bhopura","Nandgram",
+  "Rajendra Nagar","Duhai","Madhuban Bapudham"
+],
+
+"Faridabad": [
+  "Sector 15","Sector 16","Sector 17","Sector 20",
+  "Sector 21","Sector 21C","Sector 21D","Sector 22",
+  "Sector 23","Sector 24","Sector 25","Sector 26",
+  "Sector 27","Sector 28","Sector 29","Sector 30",
+  "Sector 31","Sector 37","Sector 44","Sector 45",
+  "Sector 46","NIT Area","Old Faridabad","Ballabhgarh",
+  "Neharpar Faridabad","Sector 83","Sector 85",
+  "Sector 86","Sector 87","Sector 88","Sector 89",
+  "Sector 90","Sector 91","IMT Faridabad","NHPC Colony",
+  "Surajkund","Mewla Maharajpur","Tilpat"
+],
+
+"Mumbai": [
+  "Andheri East","Andheri West","Bandra East","Bandra West",
+  "Borivali East","Borivali West","Chembur","Dadar East",
+  "Dadar West","Goregaon East","Goregaon West",
+  "Jogeshwari East","Jogeshwari West","Kandivali East",
+  "Kandivali West","Kurla East","Kurla West","Lower Parel",
+  "Malad East","Malad West","Mira Road","Mulund East",
+  "Mulund West","Powai","Santacruz East","Santacruz West",
+  "Versova","Vikhroli East","Vikhroli West","Wadala",
+  "Worli","Churchgate","Fort","Colaba","Nariman Point",
+  "Byculla","Sewri","Govandi","Mankhurd","Kanjurmarg",
+  "Ghatkopar East","Ghatkopar West","Chunabhatti","Sion",
+  "Matunga","Mahim","Mahalaxmi","Prabhadevi","Tardeo",
+  "Grant Road","Navi Mumbai Vashi","Navi Mumbai Kharghar",
+  "Navi Mumbai Nerul","Navi Mumbai Belapur","Panvel",
+  "Thane West","Thane East","Kalwa","Dombivli East",
+  "Dombivli West","Kalyan East","Kalyan West","Badlapur",
+  "Ulhasnagar","Bhiwandi","Mira Bhayandar","Virar",
+  "Vasai","Nalasopara","Dahisar"
+],
+
+"Bangalore": [
+  "Whitefield","Electronic City Phase 1","Electronic City Phase 2",
+  "Koramangala 1st Block","Koramangala 4th Block",
+  "Koramangala 6th Block","Koramangala 8th Block",
+  "HSR Layout Sector 1","HSR Layout Sector 2",
+  "HSR Layout Sector 3","Indiranagar 1st Stage",
+  "Indiranagar 2nd Stage","MG Road","Brigade Road",
+  "Marathahalli","Bellandur","Sarjapur Road","BTM Layout",
+  "JP Nagar 1st Phase","JP Nagar 2nd Phase","JP Nagar 6th Phase",
+  "Jayanagar 4th Block","Jayanagar 9th Block",
+  "Yelahanka New Town","Yelahanka Old Town",
+  "Hebbal","Outer Ring Road","Bannerghatta Road",
+  "KR Puram","Mahadevapura","Domlur","Richmond Town",
+  "Shivajinagar","Malleswaram","Rajajinagar",
+  "Peenya Industrial Area","Yeshwantpur","Basavanagudi",
+  "Banashankari 2nd Stage","Banashankari 3rd Stage",
+  "Vijayanagar","Tumkur Road","Mysore Road","Kengeri",
+  "Bommanahalli","Murugeshpalya","HAL 2nd Stage",
+  "Marathahalli Colony","Kadugodi","Varthur","Brookefield",
+  "Hennur","Banaswadi","HBR Layout","CV Raman Nagar",
+  "Rammurthy Nagar","Thanisandra","Jakkur","Devanahalli"
+],
+
+"Hyderabad": [
+  "Madhapur","Gachibowli","HITEC City","Kondapur",
+  "Banjara Hills Road 1","Banjara Hills Road 3",
+  "Banjara Hills Road 10","Banjara Hills Road 12",
+  "Jubilee Hills","Ameerpet","Kukatpally Housing Board Colony",
+  "Kukatpally","Begumpet","Secunderabad","LB Nagar",
+  "Dilsukhnagar","Uppal","Kompally","Miyapur","Manikonda",
+  "Tolichowki","Mehdipatnam","Himayatnagar","Somajiguda",
+  "Kavuri Hills","Raidurg","Nanakramguda","Kokapet",
+  "Financial District","Tellapur","Patancheru","Shamshabad",
+  "Jeedimetla Industrial Estate","Balanagar Industrial Area",
+  "Nacharam Industrial Area","Sanathnagar Industrial Area",
+  "Moosapet","Hafeezpet","Nizampet","Bachupally","Pragathi Nagar",
+  "Suchitra Junction","Bowenpally","Malkajgiri","Neredmet",
+  "AS Rao Nagar","Yapral","Trimulgherry","Alwal"
+],
+
+"Chennai": [
+  "Anna Nagar East","Anna Nagar West","T Nagar","Adyar",
+  "Velachery","OMR (Old Mahabalipuram Road) - Perungudi",
+  "OMR - Sholinganallur","OMR - Thoraipakkam",
+  "OMR - Navalur","Mount Road (Anna Salai)","Nungambakkam",
+  "Guindy Industrial Estate","Ambattur Industrial Estate",
+  "Perambur","Royapettah","Mylapore","Kilpauk",
+  "Kodambakkam","Vadapalani","Ashok Nagar","KK Nagar",
+  "Chromepet","Pallavaram","Tambaram","Porur","Poonamallee",
+  "Sriperumbudur","Avadi","Ambattur","Villivakkam",
+  "Kolathur","Perungudi","Taramani","Kotturpuram",
+  "Besant Nagar","Thiruvanmiyur","Kottivakkam","Palavakkam",
+  "Egmore","Purasawalkam","Park Town","George Town",
+  "Washermanpet","Tondiarpet","Manali Industrial Area"
+],
+
+"Pune": [
+  "Hinjewadi Phase 1","Hinjewadi Phase 2","Hinjewadi Phase 3",
+  "Baner","Kharadi","Viman Nagar","Koregaon Park",
+  "Kalyani Nagar","Hadapsar","Magarpatta City",
+  "Wakad","Pimpri","Chinchwad","Akurdi","Nigdi",
+  "Kothrud","Deccan Gymkhana","Camp","Shivajinagar",
+  "Aundh","Bavdhan","Pashan","Bopodi","Sus Road",
+  "Moshi","Chakan","Talegaon Dabhade","Undri","Kondhwa",
+  "Ambegaon Budruk","Warje","Katraj","Bibwewadi",
+  "Narhe","Swargate","Pimpri Chinchwad MIDC",
+  "Ranjangaon MIDC","Bhosari MIDC","Talawade","Punawale",
+  "Ravet","Dhanori","Lohegaon","Wagholi","Pisoli",
+  "Manjri","Phursungi","Wanowrie","Market Yard",
+  "Nagar Road","Solapur Road","Satara Road","Sinhagad Road"
+],
+
+"Ahmedabad": [
+  "Satellite","Vastrapur","Prahlad Nagar","SG Highway",
+  "Navrangpura","CG Road","Bodakdev","Thaltej",
+  "Bopal","South Bopal","Gota","Chandkheda","Motera",
+  "Ranip","Maninagar","Isanpur","Nikol","Naroda",
+  "Vatva GIDC","Narol","Odhav GIDC","Vastral","Ramol",
+  "Bapunagar","Amraiwadi","Rakhial","Vejalpur",
+  "Juhapura","Paldi","Ellisbridge","Ambawadi",
+  "Drive-in Road","Memnagar","Gurukul","Sola","Ghatlodia",
+  "New Ranip","Nava Vadaj","Dudheshwar","Dariapur",
+  "Gomtipur","Khokhra","Behrampura","Meghaninagar",
+  "Shahpur","Mirzapur","Kalupur","Saraspur",
+  "Asarwa","Kubernagar","Bhaipura","Tragad",
+  "Nandej","Zundal","Manipur","Adalaj","Sanand"
+],
+
+"Kolkata": [
+  "Salt Lake Sector I","Salt Lake Sector II","Salt Lake Sector III",
+  "Salt Lake Sector IV","Salt Lake Sector V","Rajarhat",
+  "New Town Action Area 1","New Town Action Area 2","New Town Action Area 3",
+  "Park Street","Esplanade","Howrah","Dum Dum","Behala",
+  "Jadavpur","Garia","Barasat","Tollygunge","Ultadanga",
+  "Kasba","Phoolbagan","Shyambazar","Bangur Avenue",
+  "BT Road","Lake Town","VIP Road","Baguiati",
+  "Madhyamgram","Newmarket","Elgin Road","Ballygunge",
+  "Alipore","Bhowanipore","Gariahat","Lake Gardens",
+  "Jodhpur Park","Dhakuria","Selimpur","Regent Park",
+  "Naktala","Santoshpur","Mukundapur","Narendrapur",
+  "Sonarpur","Rajpur","Maheshtala","Garden Reach",
+  "Taratala","Watgunge","Khidderpore","Metiabruz",
+  "Liluah","Bally","Uttarpara","Serampore","Chandannagore",
+  "Hooghly Chinsurah","Tribeni","Kalyani","Bangaon"
+],
+
+"Jaipur": [
+  "Malviya Nagar","C Scheme","Vaishali Nagar",
+  "Mansarovar Sector 1","Mansarovar Sector 2",
+  "Mansarovar Sector 3","Mansarovar Sector 4",
+  "Mansarovar Sector 5","Mansarovar Sector 6",
+  "Raja Park","MI Road","Tonk Road","Ajmer Road",
+  "Sirsi Road","Jagatpura","Shyam Nagar","Vidhyadhar Nagar",
+  "Brahmpuri","Civil Lines","Bani Park","Sodala",
+  "Sanganer","Sitapura Industrial Area","Pratap Nagar",
+  "New Sanganer Road","Murlipura","Nirman Nagar",
+  "Lal Kothi","Tilak Nagar","Jhotwara",
+  "Sindhi Camp","Gopalbari","Bais Godam",
+  "Khirni Phatak","Subhash Nagar","Ramganj Mandi",
+  "Durgapura","Khatipura","Shastri Nagar",
+  "Gandhi Nagar","Vidyadhar Nagar","Adarsh Nagar",
+  "Hasanpura","Mehandipur","Transport Nagar"
+],
+
+"Surat": [
+  "Adajan","Vesu","Athwa Lines","City Light",
+  "Piplod","Althan","Dumas Road","Ghod Dod Road",
+  "Udhna","Udhna GIDC","Katargam","Ring Road",
+  "Varachha Road","Kapodra","Limbayat","Pandesara GIDC",
+  "Bamroli","Uttran","Sachin GIDC","Hazira Industrial Area",
+  "Olpad","Sarthana","Rander","Amroli","Bhestan",
+  "Simada","Palanpur Patia","Jahangirpura","Gopipura",
+  "Nanpura","Rustampura","Khatodara","Salabatpura",
+  "Majura Gate","Rampura","Puna Gam","Kadodara",
+  "Bhatena","Kosad","Kim","Olpad","Kamrej"
+],
+
+"Lucknow": [
+  "Hazratganj","Gomti Nagar Sector 1","Gomti Nagar Sector 2",
+  "Gomti Nagar Extension","Indiranagar Sector 1",
+  "Indiranagar Sector 2","Indiranagar Sector 3",
+  "Aliganj Sector J","Aliganj Sector K","Aliganj Sector M",
+  "Mahanagar Sector 1","Mahanagar Sector 2",
+  "Vikas Nagar","Alambagh","Chinhat","Faizabad Road",
+  "Kanpur Road","Vibhuti Khand","Sushant Golf City",
+  "Eldeco Colony","Sultanpur Road","Sitapur Road",
+  "Hardoi Road","Rajajipuram","Kalyanpur","Ashiyana",
+  "Jankipuram","Kursi Road","Aashiyana","Bijnaur",
+  "Lucknow Cantonment","Aminabad","Chowk","Naka Hindola"
+],
+
+"Chandigarh": [
+  "Sector 8","Sector 9","Sector 10","Sector 11",
+  "Sector 14","Sector 15","Sector 17","Sector 18",
+  "Sector 19","Sector 20","Sector 21","Sector 22",
+  "Sector 27","Sector 28","Sector 29","Sector 32",
+  "Sector 34","Sector 35","Sector 37","Sector 38",
+  "Sector 40","Sector 41","Sector 43","Sector 44",
+  "Sector 46","Sector 47","Industrial Area Phase 1",
+  "Industrial Area Phase 2","Manimajra",
+  "Mohali Phase 1","Mohali Phase 2","Mohali Phase 3B1",
+  "Mohali Phase 3B2","Mohali Phase 4","Mohali Phase 5",
+  "Mohali Phase 7","Mohali Phase 8","Mohali Phase 9",
+  "Mohali Phase 10","Mohali Phase 11","Panchkula Sector 1",
+  "Panchkula Sector 5","Panchkula Sector 11",
+  "Panchkula Sector 12","Panchkula Sector 14",
+  "Panchkula Sector 20","Panchkula Sector 21",
+  "Zirakpur","Derabassi","Kharar","Landran","Baddi"
+],
+
+"Indore": [
+  "Vijay Nagar","AB Road (Agra-Bombay Road)","MG Road",
+  "Rajwada","Palasia","Geeta Bhawan","Scheme 54",
+  "Scheme 78","Scheme 94 (C21 Mall Area)","Scheme 97",
+  "Scheme 103","LIG Colony","BDA Colony","Sudama Nagar",
+  "Bhawarkua","Nipania","Rau","Sanwer Road",
+  "Dewas Road","Pithampur Industrial Area",
+  "Pologround","Manik Bagh","Bijalpur","Lasudia",
+  "Rajendra Nagar","Bengali Square","Silicon City",
+  "Annapurna Nagar","Tilak Nagar","Khajrana",
+  "Limbodi","Kanadiya","Aerodrome Road",
+  "Saket Nagar","Sapna Sangeeta Road","Bicholi Hapsi"
+],
+
+"Patna": [
+  "Boring Road","Bailey Road","Kankarbagh",
+  "Rajendra Nagar","Patliputra Colony","Ashiana Nagar",
+  "Kurji","Danapur","Phulwari","Saguna More",
+  "Gardanibagh","Frazer Road","Exhibition Road",
+  "Bankipur","Kadamkuan","Jakkanpur","Ramkrishna Nagar",
+  "Anisabad","Mithapur","Rupaspur","Kidwaipuri",
+  "AG Colony","Sheikhpura","Mahesh Nagar",
+  "Hanuman Nagar","Budhma Colony"
+],
+
+"Nagpur": [
+  "Dharampeth","Sitabuldi","Sadar","Bajaj Nagar",
+  "Trimurti Nagar","Manish Nagar","Wardhaman Nagar",
+  "Hingna Road","Bhandara Road","MIDC Hingna",
+  "Wadi","Kamptee Road","Amravati Road","Wardha Road",
+  "Byramji Town","Civil Lines","Ramdaspeth","Khamla",
+  "Pratap Nagar","Laxmi Nagar","Indora","Bhandewadi",
+  "Nari Road","Airport Road","Ajni","Pardi","Itwari",
+  "Zingabai Takli","Pachpaoli","Nandanvan"
+],
+
+"Vadodara": [
+  "Alkapuri","Fatehgunj","Karelibaug","Manjalpur",
+  "Makarpura GIDC","Waghodia Road","Gotri","Harni Road",
+  "Sama","Subhanpura","Vadsar Road","Akota",
+  "Sayajigunj","Raopura","Wadi","Pratapnagar",
+  "Gorwa GIDC","Nandesari GIDC","Atladra","Nizampura",
+  "Tarsali","Vasna Bhayli Road","Bil","Bhayli",
+  "Maneja","Old Padra Road","Race Course Road","University Road"
+],
+
+"Nashik": [
+  "College Road","Gangapur Road","Satpur MIDC",
+  "Ambad MIDC","Indira Nagar","Panchavati",
+  "Peth Road","Cidco","Dwarka","Nashik Road",
+  "Deolali Camp","Sinner Road","Mumbai-Agra Road",
+  "Mahatma Nagar","Pathardi Phata","Aditi Nagar",
+  "Trimbak Road","Sharanpur Road","Canada Corner"
+],
+
+"Coimbatore": [
+  "RS Puram","Gandhipuram","Peelamedu","Saibaba Colony",
+  "Singanallur","Avinashi Road","Tidel Park Area",
+  "Kuniyamuthur","Hopes College Area","Race Course",
+  "Ukkadam","Podanur","Sulur","Ganapathy",
+  "Kavundampalayam","Kovaipudur","Saravanampatty",
+  "Kalapatti","Vadavalli","Thudiyalur","Pollachi Road"
+],
+
+"Visakhapatnam": [
+  "Madhurawada","MVP Colony","Gajuwaka MIDC",
+  "Pendurthi","Steel Plant Area","Rushikonda",
+  "Bheemunipatnam","Auto Nagar","Dwaraka Nagar",
+  "Seethammadhara","Akkayyapalem","Siripuram",
+  "Dabagardens","Gopalapatnam","Kommadi","Pedagantyada",
+  "Bheemunipatnam Beach Road","Yarada","Bheemili"
+],
+
+"Rajkot": [
+  "Kalavad Road","150 Ft Ring Road","Gondal Road",
+  "Bhaktinagar","Mochi Bazar","Tagore Road",
+  "University Road","Sadhuvasvani Road","Kanak Road",
+  "Kalawad Road","Raiya Road","Mavdi","Pedak Road",
+  "Kotecha Chowk","Yagnik Road","Lodhawad","Harikrupa Nagar",
+  "Bhavnagar Road","Metoda GIDC","Shapar GIDC","Aji GIDC"
+],
+
+"Ludhiana": [
+  "Ferozepur Road","Chandigarh Road","Jalandhar Road",
+  "BRS Nagar","Model Town","Sarabha Nagar","Civil Lines",
+  "Gurdev Nagar","Anand Nagar","Pakhowal Road",
+  "Focal Point Industrial Area","Ludhiana Cantt",
+  "Dhandari Kalan","Dholewal","Miller Ganj","Ghumar Mandi"
+],
+
+"Jalandhar": [
+  "Model Town","Lajpat Nagar","Guru Nanak Pura",
+  "Bus Stand Area","Urban Estate Phase 1","Urban Estate Phase 2",
+  "New Jawahar Nagar","GT Road","Phagwara Road",
+  "Adarsh Nagar","Basti Sheikh","Nakodar Road",
+  "Kapurthala Road","Rama Mandi Industrial Area"
+],
+
+"Bhopal": [
+  "MP Nagar Zone 1","MP Nagar Zone 2","Arera Colony",
+  "Hoshangabad Road","Katara Hills","Kohe Fiza",
+  "Govindpura Industrial Area","Mandideep Industrial Area",
+  "Habibganj","Sahpura","Ashoka Garden","Bagsevania",
+  "Kolar Road","Ayodhya Nagar","Shahpura","Trilanga",
+  "Misrod","Bhadbhada Road","10 No. Stop","TT Nagar"
+],
+
+"Kochi": [
+  "Kakkanad","Edapally","Kalamassery CSEZ",
+  "Aluva","Angamaly","Thrikkakara","Vyttila",
+  "Palarivattom","MG Road Kochi","Ernakulam North",
+  "Ernakulam South","Fort Kochi","Mattancherry",
+  "Vytilla Hub","Tripunithura","Maradu","Eloor"
+],
+
+"Bhubaneswar": [
+  "Infocity","Chandrasekharpur","Unit 4","Unit 6",
+  "Nayapalli","Saheed Nagar","Kharavela Nagar",
+  "Patia","Damana","Mancheswar Industrial Estate",
+  "Rasulgarh","Baramunda","Vani Vihar","Kesura"
+],
+
+"Kanpur": [
+  "Swaroop Nagar","Govind Nagar","Kidwai Nagar",
+  "Shyam Nagar","Kakadeo","Panki Industrial Area",
+  "GT Road","Fazalganj Industrial Area","Tilak Nagar",
+  "Civil Lines","Barra","Armapur Estate"
+],
+
+"Agra": [
+  "Sanjay Place","Taj Nagari","Trans Yamuna Colony",
+  "Sikandra","Fatehabad Road","Kamla Nagar",
+  "Dayal Bagh","Bodla Industrial Area"
+],
+
+"Raipur": [
+  "Shankar Nagar","Telibandha","VIP Road Raipur",
+  "Devendra Nagar","Pandri","Vidhan Sabha Road",
+  "Tikrapara","GE Road","Tatibandh","Birgaon MIDC"
+],
+
+"Ranchi": [
+  "HB Road","Circular Road","Kantatoli","Doranda",
+  "Bariatu","Ratu Road","Namkum Industrial Area",
+  "Hinoo","Dhurwa Industrial Area","Booty More"
+],
+
+"Mysore": [
+  "Hebbal Industrial Area","Vijayanagar","Kuvempunagar",
+  "Saraswathipuram","Jayalakshmipuram","Lakshmipuram",
+  "Chamundipuram","Nazarbad","Bogadi","Nanjangud Road"
+],
+
+"Goa": [
+  "Panaji","Mapusa","Margao","Vasco Da Gama",
+  "Ponda","Bicholim","Calangute","Candolim",
+  "Porvorim","Madgaon","Verna Industrial Area",
+  "Kundaim Industrial Area"
+],
+
+"Thiruvananthapuram": [
+  "Technopark Campus","Kazhakkoottam","Kesavadasapuram",
+  "Pattom","Vazhuthacaud","East Fort","Attipra",
+  "Poojappura","Ulloor","Sreekaryam","Medical College Junction"
+],
+
+"Dehradun": [
+  "Rajpur Road","GMS Road","Haridwar Road",
+  "ISBT Area","Selaqui Industrial Area","Balliwala",
+  "Dharampur","Nehru Colony","Saharanpur Road",
+  "Jakhan","Sewla Kalan"
+],
+
+"Guwahati": [
+  "Guwahati Club Area","Six Mile","Zoo Narengi Road",
+  "Ganeshguri","RG Baruah Road","VIP Road Guwahati",
+  "Chandmari","Beltola","Basistha","Jalukbari"
+]
+
+=== END OF CITY/LOCALITY SEED DATA ===
+
+=====================================================================
+PART 3 — JOB SEEKER REGISTRATION (/register/jobseeker)
+=====================================================================
+
+Build a multi-step registration (5 steps, progress bar at top showing %).
+
+--- STEP 1: ACCOUNT SETUP ---
+- Mobile Number field (+91 prefix, 10 digits)
+- [Send OTP] button
+- OTP input (6 digit boxes side by side)
+- [Verify OTP] button
+- Resend OTP countdown timer (30 seconds)
+- Full Name (text, required)
+- Email Address (text, optional)
+- Profile Photo upload (JPG/PNG, preview shown)
+
+--- STEP 2: PERSONAL DETAILS ---
+- Gender: (radio buttons with icons)
+  * Male  * Female  * Other  * Prefer not to say
+- Date of Birth: (day/month/year dropdowns — min age 14)
+- Marital Status: (Single / Married / Divorced / Widowed)
+- Languages you speak: (multi-select checkboxes)
+  * Hindi * English * Gujarati * Marathi * Tamil
+  * Telugu * Bengali * Kannada * Punjabi * Odia
+  * Malayalam * Assamese * Urdu * Bhojpuri
+
+--- STEP 3: LOCATION ---
+- Current City: (dropdown — all 30+ cities seeded)
+- Current Locality: (dynamic dropdown — auto-loads localities for selected city)
+- Full Current Address: (textarea)
+- Pincode: (6 digit)
+- Are you open to relocate? (Yes / No / Only Nearby Areas)
+- Preferred Job City: (same dropdown — can differ from current)
+- Preferred Job Localities: (multi-select — up to 5 localities from chosen city)
+
+--- STEP 4: EDUCATION & EXPERIENCE ---
+- Highest Qualification: (radio/dropdown)
+  * Below 10th Pass
+  * 10th Pass (SSC/Matriculation)
+  * 12th Pass (HSC/Intermediate)
+  * ITI / Vocational Training
+  * Diploma (Polytechnic)
+  * B.A / B.Sc / B.Com (Graduation)
+  * B.Tech / B.E (Engineering)
+  * B.Pharma / B.Sc Nursing
+  * MBA / PGDM / MMS
+  * M.A / M.Sc / M.Com (Post Graduation)
+  * M.Tech / M.E
+  * LLB / LLM (Law)
+  * PhD / Doctorate
+  * Other
+- Passing Year: (dropdown 1985 to 2026)
+- College / School / University Name: (text)
+- Field of Study / Stream / Branch: (text)
+
+- Experience: (radio buttons)
+  * Fresher (no experience)
+  * Experienced
+  If EXPERIENCED:
+    - Total Experience: (Years dropdown 0-30) and (Months dropdown 0-11)
+    - Current / Last Company Name: (text)
+    - Current / Last Job Title / Designation: (text)
+    - Current Monthly Salary: ₹ (number input)
+    - Reason for Leaving: (optional dropdown)
+      No growth, Better Opportunity, Salary Issue, 
+      Location Change, Company Closed, Personal Reasons, Other
+
+- Expected Monthly Salary:
+  - Minimum: ₹ (slider + number input, range ₹5,000 to ₹5,00,000)
+  - Maximum: ₹ (slider + number input)
+
+- Key Skills: (tag input with autocomplete, add up to 15 skills)
+  Suggestions based on chosen category
+
+--- STEP 5: JOB PREFERENCES & DOCUMENTS ---
+- Preferred Job Category: (select from all 45 categories)
+- Preferred Job Type: (multi-select checkboxes)
+  * Full Time  * Part Time  * Work From Home
+  * Contract   * Freelance  * Internship
+
+- Preferred Work Shift: (radio)
+  * Day Shift  * Night Shift  * Rotational  * Any
+
+- Notice Period: (dropdown)
+  Immediately Available / 7 Days / 15 Days / 1 Month / 2 Months / 3 Months
+
+- Documents I have: (multi-select checkboxes)
+  * Aadhaar Card        * PAN Card
+  * Driving License     * Voter ID
+  * Passport            * Bank Passbook
+  * 10th Certificate    * 12th Certificate
+  * Graduation Degree   * Experience Letter
+  * Relieving Letter    * Salary Slip
+  * Medical Certificate * Police Clearance Certificate
+
+- Upload Resume: (PDF only, max 2MB)
+  (Shows preview of filename if uploaded)
+
+- Upload Audio Introduction: (MP3/WAV, max 2MB, optional)
+  "Record a 30-second audio intro for employers"
+
+- Job Alert Preferences:
+  * Enable Job Alerts (toggle — ON by default)
+  * Get alerts on WhatsApp (toggle + shows mobile number)
+  * Get alerts via SMS (toggle)
+  * Get alerts via Email (toggle + shows email if provided)
+  * Alert frequency: Daily Digest / Instant (as jobs are posted)
+
+- Terms & Conditions checkbox (required)
+- Privacy Policy checkbox (required)
+
+[Complete Registration →] button
+
+After completing all 5 steps, show:
+- Success screen with confetti
+- Profile Completion % indicator (circle progress)
+- "Your profile is X% complete. Add more details to get better job matches"
+- "Browse Jobs" CTA button
+
+=====================================================================
+PART 4 — EMPLOYER/RECRUITER REGISTRATION (/register/recruiter)
+=====================================================================
+
+Build a multi-step registration (4 steps, progress bar at top).
+
+--- STEP 1: ACCOUNT VERIFICATION ---
+- Mobile Number: (+91, 10 digits, required)
+- [Send OTP] button
+- OTP: (6 digit boxes)
+- [Verify OTP] button
+- Resend OTP countdown (30s)
+- Contact Person Full Name: (required)
+- Designation / Role: (dropdown)
+  HR Manager / Recruiter / Business Owner / Director /
+  CEO / MD / Admin Staff / Hiring Manager / Other
+- Business Email: (required, company email preferred)
+- Create Password: (min 8 chars, 1 number, show/hide toggle)
+- Confirm Password:
+
+--- STEP 2: COMPANY DETAILS ---
+- Company Name: (required)
+- Company Type: (dropdown, required)
+  * Sole Proprietorship
+  * Partnership Firm
+  * Private Limited Company
+  * Public Limited Company
+  * Limited Liability Partnership (LLP)
+  * One Person Company (OPC)
+  * Section 8 Company (NGO)
+  * Government / PSU
+  * Start-Up (DPIIT Recognized)
+  * Other
+
+- Industry / Sector: (dropdown, required)
+  * FMCG / Consumer Goods
+  * Retail / E-Commerce
+  * Logistics / Supply Chain / Courier
+  * IT / Software / Technology
+  * BPO / KPO / Call Centre
+  * Banking / Finance / Insurance (BFSI)
+  * Manufacturing / Production
+  * Real Estate / Construction
+  * Healthcare / Hospital / Pharma
+  * Education / Coaching / Training
+  * Food & Beverage / Restaurant / Hotel
+  * Security Services
+  * Facility Management / Housekeeping
+  * Automobile / Auto Ancillary
+  * Textile / Garments / Fashion
+  * Telecom
+  * Media / Advertising / PR
+  * Event Management
+  * Travel / Tourism / Hospitality
+  * Agriculture / Farming
+  * Chemical / Petrochemical
+  * Steel / Metal / Mining
+  * NGO / Social Work
+  * Government / Public Sector
+  * Other
+
+- Company Size: (radio buttons)
+  * 1–10 employees
+  * 11–50 employees
+  * 51–200 employees
+  * 201–500 employees
+  * 500–1000 employees
+  * 1000+ employees
+
+- Company Website: (URL, optional)
+- Company Description: (textarea, 50-500 chars)
+- Company Logo: (upload PNG/JPG, preview shown)
+
+--- STEP 3: OFFICE LOCATION ---
+- City: (dropdown — all cities)
+- Locality: (dynamic dropdown — all localities per city)
+- Full Office Address: (textarea, required)
+- Pincode: (6 digits, required)
+- Google Maps Link: (optional, paste link)
+- Total number of locations / branches: (1 / 2-5 / 6-20 / 20+ / Pan India)
+
+--- STEP 4: KYC / DOCUMENT VERIFICATION ---
+"Verify your company to get a Verified Badge and post jobs faster"
+
+- Select Document Type: (radio)
+  * GST Registration Certificate
+  * Company PAN Card
+  * Shop & Establishment License
+  * Certificate of Incorporation (for Pvt Ltd)
+  * Partnership Deed
+  * MSME / Udyam Registration Certificate
+  * Trade License
+
+- Document Registration Number: (text, required)
+- Upload Document: (PDF/JPG/PNG, max 5MB, required)
+  (Shows upload progress bar)
+
+- GST Number: (optional, for invoice generation)
+- PAN Number: (optional)
+
+- Consent checkbox:
+  "I certify that the above information is true and accurate. 
+   I agree to the Terms of Service and Privacy Policy."
+
+[Submit for Verification →] button
+
+After submission show:
+- "Account created! Your KYC is under review (24-48 hours)"
+- "You can start posting jobs while we verify your documents"
+- [Post Your First Job →] CTA button
+
+=====================================================================
+PART 5 — ALL WEBSITE PAGES (build all routes)
+=====================================================================
+
+=== PAGE: HOMEPAGE (/) ===
+- Top navigation bar:
+  * Logo "THE CRETITUDE" on left
+  * Language selector (English/Hindi/Gujarati/Marathi/Tamil/Telugu)
+  * Download App button
+  * Login button
+  * "Hire Local Staff →" button (goes to recruiter side)
+
+- Hero section:
+  * H1: "Find Local Jobs With Better Salary!"
+  * Subtitle: "Call HR Directly to Fix Interview for FREE"
+  * Search bar with TWO fields:
+    - Field 1: Job Title / Category (with autocomplete)
+    - Field 2: City (dropdown of all cities)
+  * [Search Jobs] button
+  * Trust badge: "2 Crore+ Indians Trust The Cretitude 🤝"
+
+- Three trust pillars (icons + text):
+  * 100% FREE & Verified Jobs
+  * Best Jobs in Your Locality  
+  * Direct Calls with HR for Interview
+
+- "Featured Companies Hiring Now" logos strip
+  (Swiggy, BigBasket, Zomato, Dunzo, Bajaj Finance, Blue Dart)
+
+- "What Kind of Role Do You Want?" section
+  Grid of all 45 categories with icons and vacancy counts
+  [Show All Job Roles] expand button
+
+- "Filter by Qualification" section:
+  Below 10th / 10th Pass / 12th Pass / Diploma / Graduate / Post Graduate
+
+- "Filter by Job Type" section:
+  Work From Home / Part Time / Jobs for Women / Fresher Jobs
+
+- "Jobs in Top Cities" horizontal scrollable chips:
+  Mumbai / Bangalore / Delhi / Hyderabad / Kolkata / 
+  Gurgaon / Noida / Chennai / Pune / Ahmedabad / etc.
+
+- "Download App" section with mobile mockup
+  "Get a Job Faster on App — Rated 4.6 on PlayStore"
+  Phone number input + [Get App Link] button
+
+- "Learn With The Cretitude" video section (4 video cards)
+
+- FAQ section (accordion) with 6 questions
+
+- Footer:
+  Links: About Us / Blog / Post a Job / Resume Builder / Sitemap
+  Support: Contact Us / Privacy Policy / Terms & Conditions
+  Social: Facebook / Instagram / Twitter / LinkedIn / WhatsApp
+
+=== PAGE: JOB SEARCH (/jobs) ===
+- URL structure: /jobs?q=delivery&city=mumbai&locality=andheri-east
+- Search bar at top (pre-filled from URL params)
+- Filter sidebar (left on desktop, drawer on mobile):
+  * City (dropdown — all cities)
+  * Locality (multi-select — all localities for chosen city)
+  * Category (all 45, multi-select checkboxes)
+  * Salary Range (dual range slider ₹5K–₹2L/month)
+  * Experience (Fresher / Less than 1yr / 1-3 yrs / 3-5 yrs / 5+ yrs)
+  * Job Type (FullTime/PartTime/WFH/Contract/Internship checkboxes)
+  * Qualification (all levels, checkboxes)
+  * Posted Date (Today / Last 3 days / Last 7 days / Last 30 days)
+  * Gender Preference (Any / Male / Female)
+  * Company Type (checkbox — show Verified Companies Only)
+  [Apply Filters] [Clear All] buttons
+
+- Sort dropdown: Most Relevant / Newest First / Highest Salary
+- Results count: "Showing X jobs for [search term] in [city]"
+
+- Job cards (list layout on mobile, can toggle to grid on desktop):
+  Each card shows:
+  * Job Title (bold, link to job detail)
+  * Company Name + Verified badge (green tick if KYC done)
+  * 💰 Salary: ₹XX,000 – ₹XX,000/month
+  * 📍 Location: Locality, City
+  * 🎓 Qualification: 12th Pass / Graduate
+  * ⏱ Experience: Fresher / 0-1 Years
+  * 🕒 Posted: 2 hours ago / Yesterday / 3 days ago
+  * 👥 Openings: 5 positions
+  * Perks chips: PF / ESI / Medical Insurance / Bonus
+  * [Apply Now] button (primary blue)
+  * [Call HR] button (green, shows phone number 10am-7pm only)
+  * [Save Job] bookmark icon
+  * "URGENT HIRING" red tag if flagged
+  * "FEATURED" gold tag if featured
+  * "PREMIUM" badge if premium job
+
+- Pagination (load more or page numbers)
+- "No results found" empty state with suggestions
+
+=== PAGE: JOB DETAIL (/jobs/[id]) ===
+- Breadcrumb: Home > Jobs > Category > Job Title
+- Job Title (H1)
+- Company Name + Verified badge
+- 📍 Location (clickable map link)
+- 💰 Salary range
+- ⏱ Experience required
+- 🕒 Posted date / Expires on date
+- 👥 Number of openings
+- Job Type chip (Full Time / Part Time etc.)
+- Shift Type chip
+- Gender Preference chip
+
+- Two big action buttons:
+  * [Apply Now] (blue)
+  * [Call HR] (green — shows phone number, only 10am-7pm)
+    "Calling hours: 10 AM to 7 PM"
+    If outside hours: "HR available 10 AM to 7 PM. Apply now and HR will call you."
+  * [Save Job] (bookmark icon button)
+  * [Share Job] (share icon — copy link / WhatsApp share)
+
+- "About the Job" section (full description)
+- "Responsibilities" section
+- "Required Skills" tags
+- "Required Documents" list
+- "Perks & Benefits" chips (PF, ESI, Bonus, etc.)
+
+- "Interview Details" section:
+  * Interview Type (Walkin / Scheduled / Video)
+  * Interview Location / Address
+  * Interview Timings
+
+- "About Company" section:
+  * Company Logo
+  * Company Name, Type, Industry
+  * Company Size
+  * City / Locality
+  * Website link
+  * Company Description
+  * [View All Jobs by This Company] link
+
+- "Working Details":
+  * Working Days (Mon-Fri / Mon-Sat / Mon-Sun)
+  * Working Hours
+  * Shift Type
+
+- "Qualification Required" with full breakdown
+
+- "Similar Jobs" section (6 job cards in horizontal scroll)
+
+- "Report This Job" link at bottom
+
+=== PAGE: JOB SEEKER DASHBOARD (/dashboard/seeker) ===
+Layout: Sidebar on left + Main content on right
+
+Sidebar links:
+- My Profile
+- Applied Jobs
+- Saved Jobs
+- Job Alerts
+- Resume Builder
+- Notifications
+- Account Settings
+
+Main sections:
+1. Profile Completion card (progress circle %)
+   "Complete your profile to get 5x more job views"
+   List of incomplete items with "Add →" links
+
+2. "Your AI Job Matches" — top 5 matching jobs with match %
+
+3. Quick Stats:
+   - Jobs Applied This Month
+   - Profile Views (by recruiters)
+   - Shortlisted Count
+   - Calls Received
+
+4. Applied Jobs tab:
+   List view with filters: All / Applied / Viewed / Shortlisted / Rejected
+   Each entry: Job title, Company, Date applied, Status badge
+   Status colors: Applied=blue, Viewed=yellow, Shortlisted=green, Rejected=red
+
+5. Job Alerts Management:
+   List of active alerts with edit/delete
+   "Add New Alert" button
+
+=== PAGE: RECRUITER DASHBOARD (/dashboard/recruiter) ===
+Layout: Sidebar left + Main content
+
+Sidebar links:
+- Dashboard Home
+- Post a Job
+- My Jobs (Active/Paused/Expired/Under Review)
+- Applications / Candidates
+- Recommended Candidates
+- Buy Credits
+- Transaction History
+- Team Members
+- Company Profile
+- KYC Verification
+- Help & Support
+
+Dashboard Home shows:
+1. KYC Status banner:
+   - If pending: "⚠️ Complete KYC to make your jobs live"
+   - If verified: "✅ Your account is verified"
+
+2. Quick Stats cards:
+   - Total Active Jobs (count)
+   - Total Applications (count)  
+   - Shortlisted Candidates (count)
+   - Credits Balance (number)
+
+3. "My Active Jobs" table:
+   Columns: Job Title | Location | Applications | Views | Calls | Status | Actions
+   Actions: View Applicants | Pause | Edit | Refresh | Upgrade to Premium | Delete
+
+4. "Recommended Candidates" section:
+   Up to 5 candidate cards per active job
+   Each candidate card shows:
+   * Name (partially hidden if not unlocked)
+   * Location: Locality, City
+   * Experience: X years
+   * Qualification: 12th Pass / Graduate
+   * Expected Salary: ₹XX,000/month
+   * Skills tags
+   * Last Active: 2 hours ago
+   * [View Profile] [Call] [WhatsApp] [Shortlist] buttons
+
+=== PAGE: POST A JOB (/dashboard/recruiter/post-job) ===
+Multi-step form (6 steps):
+
+Step 1: Job Basics
+- Job Title: (text with autocomplete from category)
+- Job Category: (dropdown — all 45)
+- Number of Openings: (1/2/3/4/5/10/15/20/25/50/100+)
+- Job Type: (FullTime/PartTime/Contract/Freelance/Internship)
+
+Step 2: Location
+- Job City: (dropdown — all cities)
+- Job Locality: (dropdown — all localities for city)
+- Full Job Address: (textarea)
+- Pincode: (6 digits)
+- Is this a Work From Home job? (Yes/No/Hybrid)
+- Interview City: (can differ from job city)
+- Interview Locality: (dropdown)
+- Interview Address: (textarea)
+- Interview Type: (Walkin/Scheduled/Telephonic/Video Call)
+- Interview Timing From: (time picker)
+- Interview Timing To: (time picker)
+
+Step 3: Salary & Experience
+- Salary Range:
+  Min: ₹ (input)
+  Max: ₹ (input)
+  Type: Fixed / Fixed+Incentive / Incentive Only / Not Disclosed
+- Experience Required:
+  Min Years: (0 to 30 dropdown)
+  Max Years: (0 to 30 dropdown)
+  OR tick "Freshers Welcome"
+- Required Qualification: (dropdown — all qualification levels)
+- Gender Preference: (Any / Male / Female)
+- Age Range: (optional — min age / max age)
+
+Step 4: Job Description
+- Job Description: (rich textarea, 100-2000 chars)
+  "Describe the day-to-day work, what the candidate will do"
+- Responsibilities: (bullet point editor, up to 10 points)
+- Required Skills: (tag input, up to 15 skills)
+  Auto-suggest based on category
+- Required Documents: (multi-select checkboxes)
+  Aadhaar / PAN / Bank Account / Resume / Photo /
+  10th Certificate / 12th Certificate / Experience Letter
+
+Step 5: Working Conditions
+- Working Days: (Mon-Fri / Mon-Sat / Mon-Sun / Rotational / Custom)
+- Working Hours: (e.g., 9 AM to 6 PM)
+- Shift Type: (Day / Night / Rotational / Flexi)
+- Perks & Benefits: (multi-select checkboxes)
+  Provident Fund (PF) / ESI / Health Insurance /
+  Yearly Bonus / Lunch/Dinner / Accommodation /
+  Transport / Mobile / Laptop / Fuel Reimbursement /
+  Incentives / Commission / Gratuity / Leave Benefits /
+  Other
+
+Step 6: Contact Details
+- Contact Person Name: (text)
+- Contact Phone: (10 digits — this is what seekers will call)
+- Contact Email: (optional)
+- Call Timing From: (10 AM default)
+- Call Timing To: (7 PM default)
+- Mark as Urgent Hiring: (checkbox)
+- Preview Job Posting: (shows full preview before submit)
+
+[Submit for Review] button
+After submit: "Job submitted! Under review. Live in 10–30 minutes."
+
+=== PAGE: MANAGE APPLICANTS (/dashboard/recruiter/jobs/[jobId]/applicants) ===
+- Job title and stats at top
+- Tabs: All / Applied / Shortlisted / Interview Scheduled / Hired / Rejected
+- Filter: By city, by experience, by qualification, by date
+- Search by candidate name
+- Candidate list (each row):
+  * Candidate Name + profile photo
+  * City, Locality
+  * Qualification
+  * Experience
+  * Expected Salary
+  * Applied Date
+  * Profile Completion %
+  * AI Match Score badge (e.g. "87% Match")
+  * [View Profile] [Shortlist] [Schedule Interview] [Reject] [Call] [WhatsApp]
+  * Add Note (text input per candidate)
+  * Status dropdown (change status inline)
+- [Export CSV] button at top
+- [Send WhatsApp to All Shortlisted] bulk action button
+
+=== PAGE: CANDIDATE PROFILE (/dashboard/recruiter/candidates/[candidateId]) ===
+Full detailed view:
+- Header: Photo, Name, Location, Experience, Qualification, Expected Salary
+- Contact: Phone + [Call] button + [WhatsApp] button (opens wa.me link)
+- "Download Resume" button
+- "Play Audio Introduction" button (if uploaded)
+- AI Match Score for the specific job
+- Skills tags
+- Work History timeline
+- Education timeline
+- Documents Available list
+- Recruiter Notes section (add/edit private notes)
+- Call Log (list of all call attempts with timestamps)
+- Status selector: Applied / Shortlisted / Interview Scheduled / Hired / Rejected
+
+=== PAGE: BROWSE ALL CITIES (/cities) ===
+- H1: "Explore Jobs Across India"
+- Search box to filter cities
+- State-wise grouped accordion layout:
+  Andhra Pradesh → Visakhapatnam, Vijayawada, Guntur
+  Delhi NCR → Delhi, Noida, Gurgaon, Ghaziabad, Faridabad, Greater Noida
+  Gujarat → Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar, Anand
+  Karnataka → Bangalore, Mysore, Hubli, Mangalore, Belgaum
+  Maharashtra → Mumbai, Pune, Nagpur, Nashik, Aurangabad, Thane, Kolhapur
+  (and all other states with cities)
+- Each city shows: Name + Job Count badge
+- Clicking city goes to /jobs?city=[city]
+
+=== PAGE: BROWSE ALL CATEGORIES (/categories) ===
+- H1: "Browse Jobs By Category"
+- Grid of all 45 category cards
+- Each card: Icon + Category Name + Vacancy Count + [Browse →]
+
+=== PAGE: RESUME BUILDER (/resume-builder) ===
+- Multi-step resume creation:
+  Step 1: Personal Info (auto-filled from profile)
+  Step 2: Work Experience (add multiple entries)
+  Step 3: Education (add multiple entries)
+  Step 4: Skills & Languages
+  Step 5: Choose Template (3 template options)
+- [Download PDF] button
+- [Preview] button
+
+=== PAGE: BLOG (/blog) ===
+- Blog listing with articles
+- Admin can add/edit blog posts from admin panel
+
+=== PAGE: ABOUT US (/about-us) ===
+=== PAGE: CONTACT US (/contact) ===
+=== PAGE: PRIVACY POLICY (/privacy) ===
+=== PAGE: TERMS & CONDITIONS (/terms) ===
+=== PAGE: COOKIE POLICY (/cookie-policy) ===
+
+=====================================================================
+PART 6 — COMPLETE SUPER ADMIN PANEL (/admin)
+=====================================================================
+
+Admin login: separate /admin/login page with email+password.
+First admin created via seed: admin@thecretitude.com / Admin@123
+
+Sidebar navigation (dark theme, blue accent):
+- 📊 Dashboard Overview
+- 👔 Jobs Management
+- 👤 Job Seekers
+- 🏢 Employers / Recruiters
+- 📋 Applications
+- 🏙️ Cities & Localities
+- 📁 Categories
+- 🔑 KYC Verification
+- 💳 Credits & Payments
+- 📣 Job Alerts & Notifications
+- 📝 Content / Pages
+- 📰 Blog Management
+- 🎨 Site Settings & Appearance
+- 🔔 Push Notifications
+- 📊 Analytics & Reports
+- 🚨 Reports & Complaints
+- 👥 Admin Team
+- 📋 Audit Logs
+- ⚙️ System Settings
+
+=== ADMIN: DASHBOARD OVERVIEW ===
+Real-time stats cards:
+- Total Job Seekers (count + chart)
+- Total Recruiters (count + chart)
+- Total Active Jobs (count + chart)
+- Total Applications Today
+- New Registrations Today
+- KYC Pending Count
+- Jobs Under Review Count
+- Credits Sold This Month
+- Revenue This Month
+
+Charts section:
+- Line chart: Registrations over last 30 days
+- Bar chart: Jobs posted per category
+- Pie chart: Jobs by city
+- Table: Top 10 most active recruiters this week
+
+=== ADMIN: JOBS MANAGEMENT (/admin/jobs) ===
+Table with columns:
+- Job ID | Job Title | Company | City | Category | Status | Posted Date | Actions
+
+Filters: Status / City / Category / Date Range / Recruiter
+Search: by title or company name
+
+Status actions:
+- [Approve] → changes status to Live
+- [Reject] → modal to enter rejection reason
+- [Feature] → marks as Featured
+- [Mark Premium] → marks as Premium
+- [Mark Urgent] → adds urgent badge
+- [Pause] → pauses the job
+- [Delete] → with confirmation
+
+Bulk actions: Approve Selected / Reject Selected / Delete Selected
+
+Job detail modal shows full job preview before approving
+
+=== ADMIN: JOB SEEKERS (/admin/seekers) ===
+Table: Name | Mobile | City | Qualification | Profile % | Registered Date | Last Active | Status | Actions
+- Actions: View Profile / Edit / Suspend / Delete / Send Notification
+- Export to CSV
+- Filter: By city / by qualification / by active status / date range
+- "Verify Seeker" toggle (adds verified badge)
+
+=== ADMIN: EMPLOYERS / RECRUITERS (/admin/recruiters) ===
+Table: Company Name | Contact | City | Industry | KYC Status | Plan | Jobs Posted | Registered Date | Actions
+- Actions: View Profile / Edit / Approve KYC / Reject KYC / Suspend / Delete
+- "Mark as Featured Employer" toggle
+- Credit Management: Add Credits / Deduct Credits / View History
+- Change Plan: Free / Basic / Premium / Enterprise
+- Job Limit Override: set custom max jobs
+
+=== ADMIN: KYC VERIFICATION (/admin/kyc) ===
+Table: Company Name | Contact | Document Type | Submitted Date | Status | Actions
+- Pending queue sorted by oldest first
+- Click "Review" → opens document viewer:
+  * Shows uploaded document (PDF viewer or image)
+  * Shows document number entered
+  * Company details on right
+  * [Approve KYC] button (green)
+  * [Reject KYC] button (red) → must enter rejection reason
+  * Rejection reasons: Document Unclear / Wrong Document / Expired Document / Fake Document / Details Mismatch / Other
+- Stats: Pending / Approved Today / Rejected This Week
+
+=== ADMIN: CITIES & LOCALITIES (/admin/cities) ===
+- Full CRUD for cities:
+  Add City: Name / State / Country / Is Active / Display Order
+  Edit / Delete cities
+- Per city, manage localities:
+  Click city → opens locality management
+  Add Locality / Edit Locality / Mark Active/Inactive / Reorder
+
+=== ADMIN: CATEGORIES (/admin/categories) ===
+- Full CRUD for all 45 categories
+- Fields: Name / Slug / Icon Upload / Description / Display Order / Is Active
+- Drag-to-reorder
+- Toggle visibility on homepage
+
+=== ADMIN: CONTENT / PAGES (/admin/content) ===
+Full rich text editor (using TipTap or Quill) for ALL static pages:
+- Homepage hero text, trust text, FAQ content
+- About Us page full content
+- Contact Us page details + address + phone + email + map embed
+- Privacy Policy (full editable HTML)
+- Terms & Conditions (full editable HTML)
+- Cookie Policy
+- Homepage announcement banner (enable/disable + text + link + color)
+- Footer content (all links, social URLs, tagline)
+
+=== ADMIN: SITE SETTINGS & APPEARANCE (/admin/settings) ===
+Sections:
+
+GENERAL SETTINGS:
+- Website Name: (text)
+- Tagline: (text)
+- Site Logo: (upload)
+- Favicon: (upload)
+- Contact Email: (text)
+- Support Phone Number: (text)
+- WhatsApp Support Number: (text)
+- WhatsApp Business Link: (generates wa.me URL)
+- Support Hours: (text — "Mon-Fri 10AM-6:30PM")
+- Meta Title (for SEO)
+- Meta Description (for SEO)
+- Google Analytics ID: (text)
+- Facebook Pixel ID: (text)
+
+SOCIAL MEDIA LINKS:
+- Facebook URL, Instagram URL, Twitter/X URL
+- LinkedIn URL, YouTube URL, WhatsApp Channel URL
+
+HOMEPAGE SETTINGS:
+- Hero Heading Text: (editable)
+- Hero Subheading Text: (editable)
+- Trust Badge Text: (editable — "2 Crore+ Indians Trust...")
+- Show Download App Section: (toggle)
+- Show Learn Videos Section: (toggle)
+- Featured Company Logos: (upload up to 10 logos + links)
+
+JOB SETTINGS:
+- Job Expiry Days: (default 30, editable)
+- Free Jobs Per Recruiter Per Month: (default 3, editable)
+- Max Active Jobs Per Free Recruiter: (default 3, editable)
+- Calling Hours Start: (default 10 AM)
+- Calling Hours End: (default 7 PM)
+- Auto-approve jobs: (toggle — skip manual review)
+- KYC Required to Post Job: (toggle)
+
+NOTIFICATION SETTINGS:
+- WhatsApp notifications via: (select: Twilio / WATI / AiSensy / MessageBird)
+- WhatsApp API Key: (password field)
+- WhatsApp Phone Number ID: (text)
+- SMS provider: (Textlocal / MSG91 / Fast2SMS / Twilio)
+- SMS API Key: (password field)
+- SMS Sender ID: (text)
+- Email Provider: (Gmail SMTP / SendGrid / Mailgun / AWS SES)
+- SMTP Host / Port / Username / Password fields
+- From Email: (text)
+- From Name: (text)
+- Test: [Send Test WhatsApp] [Send Test SMS] [Send Test Email] buttons
+
+PAYMENT SETTINGS:
+- Razorpay Key ID: (text)
+- Razorpay Secret: (password field)
+- Credit Packages:
+  Add/Edit/Delete packages: (Name / Credits / Price ₹ / Is Popular tag)
+  Default packages: 100 credits=₹999 / 250 credits=₹1999 / 500 credits=₹3499 / 1000 credits=₹5999
+
+PREMIUM JOB PRICING:
+- Credits per premium job: (default 10)
+- Premium job duration: (default 30 days)
+
+MAINTENANCE MODE:
+- Enable Maintenance Mode: (toggle)
+- Maintenance Message: (textarea)
+
+=== ADMIN: PUSH NOTIFICATIONS (/admin/notifications) ===
+- Compose notification:
+  * Title: (text)
+  * Message: (textarea)
+  * Target: All Users / All Job Seekers / All Recruiters / Specific City / Specific Category
+  * Channel: Push Notification / WhatsApp / SMS / Email / All
+  * Schedule: Send Now / Schedule for Later (date-time picker)
+  * [Send Notification] button
+- Notification history table
+- WhatsApp broadcast management
+
+=== ADMIN: ANALYTICS & REPORTS (/admin/analytics) ===
+- Date range picker (last 7/30/90 days or custom)
+- Charts:
+  * Registrations over time (seekers vs recruiters)
+  * Jobs posted over time
+  * Applications over time
+  * Category-wise job distribution (pie)
+  * City-wise activity (bar)
+  * Revenue over time (line)
+- Downloadable CSV reports:
+  * All Job Seekers Report
+  * All Recruiters Report
+  * All Jobs Report
+  * All Applications Report
+  * Revenue Report
+
+=== ADMIN: REPORTS & COMPLAINTS (/admin/reports) ===
+- List of reported jobs/recruiters
+- Filter by: type (job/recruiter/seeker) / status (pending/resolved)
+- Actions: Mark Reviewed / Suspend Reported Entity / Dismiss Report
+
+=== ADMIN: AUDIT LOGS (/admin/logs) ===
+- Table: Admin Name | Action | Target | Details | Timestamp
+- Filter by admin, action type, date
+
+=====================================================================
+PART 7 — WHATSAPP INTEGRATION (fully functional)
+=====================================================================
+
+Implement these WhatsApp touchpoints:
+
+1. JOB SEEKER — WHATSAPP ALERTS:
+   When new job matches seeker's preferences:
+   Template message:
+   "🎯 New Job Alert!
+   [Job Title] at [Company Name]
+   📍 [Locality, City]
+   💰 ₹[Min]–₹[Max]/month
+   🎓 [Qualification]
+   📞 Call HR: [Phone Number]
+   Apply: [Job URL]
+   
+   Reply STOP to unsubscribe"
+
+2. RECRUITER — NEW APPLICATION ALERT:
+   "👤 New Application Received!
+   [Seeker Name] applied for [Job Title]
+   📍 Lives in [Locality, City]
+   🎓 [Qualification]
+   💼 [Experience] years experience
+   📞 Call: [Seeker Phone]
+   View Profile: [Dashboard URL]"
+
+3. JOB SEEKER — STATUS UPDATE:
+   When recruiter shortlists: 
+   "🎉 Congratulations! You've been shortlisted!
+   [Company] for [Job Title]
+   📍 [City]
+   They will contact you soon.
+   View job: [URL]"
+
+4. SUPPORT — WHATSAPP BUTTON:
+   Floating WhatsApp button on all pages (bottom right)
+   Links to wa.me/[support number]?text=Hi, I need help with...
+
+5. SHARE JOB VIA WHATSAPP:
+   Each job card has [Share on WhatsApp] button
+   Opens: wa.me/?text=[job title] at [company]%0A[job url]
+
+Use WATI/AiSensy API for WhatsApp Business messaging.
+Store API credentials in SiteSettings table.
+Create /api/notifications/whatsapp endpoint.
+If no API key configured, log messages to console (dev mode).
+
+=====================================================================
+PART 8 — AI FEATURES (THE CRETITUDE EXCLUSIVE)
+=====================================================================
+
+1. AI JOB MATCH SCORE:
+   For each job shown to a seeker, calculate match %:
+   - Category match: 30 points
+   - Location match (city): 20 points
+   - Salary match: 20 points
+   - Qualification match: 15 points
+   - Experience match: 15 points
+   Show as colored badge: 90%+=green, 70-89%=blue, <70%=grey
+
+2. AI RESUME BUILDER:
+   Uses Claude API to generate professional resume text
+   from seeker profile data
+   /api/ai/generate-resume endpoint
+
+3. AI JOB DESCRIPTION GENERATOR:
+   For recruiters while posting job:
+   "Generate Description with AI" button
+   Sends category + title to API, returns formatted JD
+
+4. AI CRM INSIGHTS (RECRUITER DASHBOARD):
+   - "Best time to call [candidate name]" prediction
+   - Candidate ranking by fit score
+   - "You have X candidates who haven't been contacted in 3+ days"
+   - Hiring funnel chart
+
+=====================================================================
+PART 9 — AUTH SYSTEM
+=====================================================================
+
+- OTP Login/Register for both seekers and recruiters
+- Mobile number is primary identifier
+- JWT tokens stored in httpOnly cookies
+- Middleware to protect dashboard routes
+- Role-based access: JOBSEEKER / RECRUITER / ADMIN
+- "I'm a Job Seeker" vs "I'm a Recruiter" toggle on /login page
+- Google Sign-In (optional, using next-auth)
+- Auto-detect returning user: if mobile registered, skip to OTP step
+
+For development, use mock OTP:
+- Always accept OTP: 123456 in dev mode
+- Log OTP to console in dev mode
+- Use real SMS in production (MSG91 or Fast2SMS API key from SiteSettings)
+
+=====================================================================
+PART 10 — TECHNICAL REQUIREMENTS
+=====================================================================
+
+FILE STRUCTURE:
+/app                    (Next.js App Router)
+  /page.tsx             (Homepage)
+  /jobs/page.tsx        (Job listings)
+  /jobs/[id]/page.tsx   (Job detail)
+  /register/seeker/page.tsx
+  /register/recruiter/page.tsx
+  /login/page.tsx
+  /dashboard/seeker/    (seeker dashboard pages)
+  /dashboard/recruiter/ (recruiter dashboard pages)
+  /admin/               (all admin pages)
+  /cities/page.tsx
+  /categories/page.tsx
+  /resume-builder/page.tsx
+  /blog/                (blog pages)
+  /about-us/page.tsx
+  /contact/page.tsx
+  /privacy/page.tsx
+  /terms/page.tsx
+/api                    (Next.js API routes)
+  /auth/                (login, register, otp)
+  /jobs/                (CRUD)
+  /applications/        (apply, update status)
+  /seekers/             (profile management)
+  /recruiters/          (profile management)
+  /admin/               (all admin APIs)
+  /notifications/       (whatsapp, sms, email)
+  /ai/                  (resume, jd generation)
+  /upload/              (file uploads)
+/components
+  /ui/                  (reusable UI components)
+  /seeker/              (seeker-specific components)
+  /recruiter/           (recruiter-specific components)
+  /admin/               (admin panel components)
+/lib
+  /prisma.ts
+  /auth.ts
+  /whatsapp.ts
+  /sms.ts
+  /email.ts
+  /ai.ts
+/prisma
+  /schema.prisma
+  /seed.ts              (seeds all cities, localities, categories)
+
+PACKAGES TO INSTALL:
+- next, react, react-dom, typescript
+- @prisma/client, prisma
+- tailwindcss, @tailwindcss/forms, @tailwindcss/typography
+- next-auth (for Google auth)
+- bcryptjs (password hashing)
+- jsonwebtoken
+- multer or formidable (file uploads)
+- recharts (for admin charts)
+- react-hook-form + zod (form validation)
+- @tiptap/react (rich text editor for admin)
+- react-toastify (notifications)
+- lucide-react (icons)
+- date-fns (date formatting)
+- razorpay (payment)
+- axios
+
+DATABASE:
+- Use PostgreSQL (Replit provides this)
+- Connection string from environment variable DATABASE_URL
+- Run: npx prisma migrate dev
+- Run: npx prisma db seed
+
+ENVIRONMENT VARIABLES (.env):
+DATABASE_URL=
+JWT_SECRET=
+NEXTAUTH_SECRET=
+NEXTAUTH_URL=
+NEXT_PUBLIC_APP_URL=
+MSG91_AUTH_KEY=
+MSG91_TEMPLATE_ID=
+WATI_API_KEY=
+WATI_PHONE_NUMBER=
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+ANTHROPIC_API_KEY=
+NEXT_PUBLIC_GOOGLE_MAPS_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+=====================================================================
+PART 11 — IMPORTANT BUSINESS RULES TO IMPLEMENT
+=====================================================================
+
+1. Free recruiters: max 3 active jobs, max 5 posts per month
+2. Jobs auto-expire after 30 days (configurable in admin settings)
+3. Calling window: HR phone only visible/callable 10 AM to 7 PM
+4. KYC must be approved for job to go live (unless admin disables this)
+5. Job goes to "Under Review" on submission, admin must approve
+6. Premium jobs get "Urgent Hiring" badge + boosted in search results
+7. Job seekers must be logged in to apply or see HR phone number
+8. Seeker phone shown to recruiter only after application
+9. Profile completion score auto-calculated on every profile update
+10. Job alert matching runs daily at 8 AM (cron job)
+11. Recommended candidates sent to recruiter within 5 min of job going live
+12. Credit purchase via Razorpay with invoice sent to email
+13. Admin can override all business rules from the settings panel
+14. All phone numbers masked until user is logged in
+
+=====================================================================
+START BUILDING IN THIS ORDER:
+=====================================================================
+
+1. First: Set up project, install packages, configure Prisma
+2. Second: Run seed.ts to populate all cities, localities, categories
+3. Third: Build auth system (OTP login, JWT, role middleware)
+4. Fourth: Build homepage
+5. Fifth: Build job seeker registration (all 5 steps)
+6. Sixth: Build recruiter registration (all 4 steps)
+7. Seventh: Build job search + listing page with all filters
+8. Eighth: Build job detail page
+9. Ninth: Build recruiter dashboard + post job form
+10. Tenth: Build job seeker dashboard
+11. Eleventh: Build complete admin panel
+12. Twelfth: Add WhatsApp integration
+13. Thirteenth: Add AI features
+14. Fourteenth: Final polish, mobile responsiveness, SEO meta tags
+
+Build ALL of this. Do not skip any section. Make every form 
+fully functional with real database operations. Show loading 
+states, error states, and success messages throughout.
+Make the UI beautiful, professional, and mobile-first.
+
+=====================================================================
+END OF PROMPT
+=====================================================================
